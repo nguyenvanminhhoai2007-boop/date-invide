@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>A Little Question For You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF8F5;
+    --blush:#FFD9E2;
+    --blush-soft:#FFECEF;
+    --rose:#E8637E;
+    --rose-deep:#B23A55;
+    --ink:#3B2432;
+    --gold:#D9A441;
+    --white:#FFFFFF;
+    --shadow: 0 20px 60px -20px rgba(178,58,85,0.35);
+  }
+  *{ box-sizing:border-box; }
+  html,body{
+    margin:0; padding:0; min-height:100vh;
+    background: radial-gradient(ellipse at top, #FFF0EE 0%, var(--cream) 55%, #FFEDE6 100%);
+    font-family:'Quicksand', sans-serif;
+    color:var(--ink);
+    overflow-x:hidden;
+  }
+  .hearts-bg{ position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+  .heart-particle{
+    position:absolute; bottom:-10%; opacity:0.55;
+    animation-name: floatUp; animation-timing-function: ease-in; animation-iteration-count: infinite;
+    color: var(--rose); filter: drop-shadow(0 2px 6px rgba(232,99,126,0.25));
+  }
+  @keyframes floatUp{
+    0%{ transform: translateY(0) translateX(0) rotate(0deg); opacity:0; }
+    10%{ opacity:0.6; }
+    50%{ transform: translateY(-55vh) translateX(20px) rotate(15deg); }
+    90%{ opacity:0.5; }
+    100%{ transform: translateY(-110vh) translateX(-15px) rotate(-10deg); opacity:0; }
+  }
+  .app{ position:relative; z-index:1; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:32px 16px; }
+  .card{
+    position:relative; width:min(92vw, 460px); min-height:560px;
+    background: var(--white); border-radius:28px; box-shadow: var(--shadow);
+    padding:40px 32px 32px; display:flex; flex-direction:column; overflow:hidden;
+  }
+  .card::before{ content:""; position:absolute; top:0; left:0; right:0; height:6px;
+    background: linear-gradient(90deg, var(--gold), var(--rose), var(--gold)); }
+  .progress{ display:flex; gap:10px; justify-content:center; margin-bottom:28px; }
+  .progress svg{ width:18px; height:18px; transition: transform .3s ease; }
+  .progress .filled path{ fill:var(--rose); }
+  .progress .empty path{ fill:none; stroke:var(--blush); stroke-width:6; }
+  .progress .current svg{ transform:scale(1.3); }
+  .slide{ display:none; flex-direction:column; align-items:center; text-align:center; flex:1; animation: slideIn .45s ease; }
+  .slide.active{ display:flex; }
+  @keyframes slideIn{ from{ opacity:0; transform: translateY(14px); } to{ opacity:1; transform: translateY(0); } }
+  h1,h2{ font-family:'Cormorant Garamond', serif; font-weight:600; color:var(--rose-deep); margin:0 0 8px; }
+  h1{ font-size:2.2rem; line-height:1.15; }
+  h2{ font-size:1.7rem; }
+  .subtitle{ color:#8A6470; font-size:0.95rem; margin-bottom:26px; max-width:320px; }
+  .big-heart{ font-size:3.2rem; margin-bottom:6px; animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.12); } }
+  .options{ display:flex; flex-direction:column; gap:12px; width:100%; margin-top:6px; }
+  .option-btn{
+    font-family:'Quicksand', sans-serif; font-size:1rem; font-weight:600; color:var(--rose-deep);
+    background:var(--blush-soft); border:2px solid transparent; border-radius:16px; padding:14px 18px;
+    cursor:pointer; text-align:left; display:flex; align-items:center; gap:12px; transition: all .18s ease;
+  }
+  .option-btn .emoji{ font-size:1.3rem; }
+  .option-btn:hover{ background:var(--blush); transform: translateY(-2px); }
+  .option-btn:focus-visible{ outline:3px solid var(--gold); outline-offset:2px; }
+  .option-btn.selected{ background:var(--rose); color:var(--white); border-color:var(--rose-deep); }
+  .cta{ margin-top:auto; padding-top:24px; display:flex; gap:12px; justify-content:center; width:100%; flex-wrap:wrap; }
+  .btn{ font-family:'Quicksand', sans-serif; font-weight:700; font-size:1rem; border:none; border-radius:999px;
+    padding:14px 28px; cursor:pointer; transition: transform .15s ease, box-shadow .15s ease; }
+  .btn:focus-visible{ outline:3px solid var(--gold); outline-offset:2px; }
+  .btn-primary{ background: linear-gradient(135deg, var(--rose), var(--rose-deep)); color:var(--white);
+    box-shadow: 0 10px 24px -8px rgba(178,58,85,0.55); }
+  .btn-primary:hover{ transform:translateY(-2px); }
+  .btn-ghost{ background:transparent; color:#A8798A; }
+  .btn-ghost:hover{ color:var(--rose-deep); }
+  .btn:disabled{ opacity:0.4; cursor:not-allowed; transform:none; box-shadow:none; }
+  .note-box{ width:100%; margin-top:8px; }
+  textarea{ width:100%; min-height:90px; resize:vertical; border:2px solid var(--blush); border-radius:14px;
+    padding:12px 14px; font-family:'Quicksand', sans-serif; font-size:0.95rem; color:var(--ink); }
+  textarea:focus-visible{ outline:3px solid var(--gold); }
+  .review-list{ width:100%; display:flex; flex-direction:column; gap:10px; margin-top:4px; text-align:left; }
+  .review-item{ background:var(--blush-soft); border-radius:14px; padding:12px 16px;
+    display:flex; justify-content:space-between; align-items:center; cursor:pointer; transition: background .15s ease; }
+  .review-item:hover{ background:var(--blush); }
+  .review-label{ font-size:0.78rem; color:#A8798A; text-transform:uppercase; letter-spacing:0.04em; }
+  .review-value{ font-family:'Cormorant Garamond', serif; font-size:1.15rem; color:var(--rose-deep); font-weight:600; }
+  .edit-hint{ font-size:0.8rem; color:#C79AA6; }
+  .seal-btn{ width:96px; height:96px; border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, #E4894F, var(--gold) 70%); border:3px solid #B9791E;
+    color:var(--white); font-family:'Cormorant Garamond', serif; font-weight:600; font-size:0.95rem;
+    display:flex; align-items:center; justify-content:center; text-align:center; cursor:pointer;
+    box-shadow:0 12px 26px -10px rgba(180,120,30,0.6); transition: transform .15s ease; margin:0 auto; }
+  .seal-btn:hover{ transform:scale(1.05) rotate(-3deg); }
+  .seal-btn:disabled{ opacity:0.5; cursor:not-allowed; transform:none; }
+  .confetti-heart{ position:absolute; font-size:1.4rem; pointer-events:none; animation: confettiFall 2.4s ease-in forwards; }
+  @keyframes confettiFall{ 0%{ transform: translateY(-20px) rotate(0deg); opacity:1; } 100%{ transform: translateY(420px) rotate(280deg); opacity:0; } }
+  .link-box{ width:100%; display:flex; gap:8px; margin-top:18px; }
+  .link-box input{ flex:1; border:2px solid var(--blush); border-radius:12px; padding:10px 12px;
+    font-family:'Quicksand', sans-serif; font-size:0.82rem; color:var(--ink); background:var(--blush-soft); }
+  .copy-btn{ background:var(--rose); color:var(--white); border:none; border-radius:12px; padding:0 16px;
+    font-weight:700; cursor:pointer; font-family:'Quicksand', sans-serif; }
+  .copy-btn:hover{ background:var(--rose-deep); }
+  .mode-toggle{ position:fixed; bottom:18px; right:18px; z-index:5; }
+  .mode-toggle button{ font-family:'Quicksand', sans-serif; font-size:0.82rem; font-weight:600;
+    background:var(--white); color:var(--rose-deep); border:2px solid var(--blush); border-radius:999px;
+    padding:9px 16px; cursor:pointer; box-shadow:0 6px 18px -8px rgba(178,58,85,0.3); }
+  .mode-toggle button:hover{ background:var(--blush-soft); }
+  .dash-card{ display:none; }
+  .dash-card.active{ display:flex; flex-direction:column; align-items:center; text-align:center; }
+  .dash-status{ background:var(--blush-soft); border-radius:16px; padding:20px; width:100%; margin-top:10px; }
+  .dash-empty{ color:#A8798A; font-size:0.95rem; }
+  .dash-answer{ text-align:left; display:flex; flex-direction:column; gap:10px; }
+  .paste-box{ width:100%; margin-top:16px; }
+  .paste-box input{ width:100%; border:2px solid var(--blush); border-radius:12px; padding:10px 12px;
+    font-family:'Quicksand', sans-serif; font-size:0.85rem; margin-bottom:10px; }
+  .share-note{ font-size:0.75rem; color:#C79AA6; margin-top:16px; max-width:320px; }
+  @media (prefers-reduced-motion: reduce){
+    .heart-particle, .big-heart, .confetti-heart{ animation:none !important; }
+    .slide{ animation:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hearts-bg" id="heartsBg"></div>
+
+<div class="app">
+  <div class="card" id="mainCard">
+
+    <div class="progress" id="progressRow"></div>
+
+    <div class="slide active" data-step="0">
+      <div class="big-heart">💗</div>
+      <h1>A little question for you...</h1>
+      <p class="subtitle">I'd love to take you out. It'll only take a minute to pick what works for you — I'll see your answers as soon as you send the link back.</p>
+      <div class="cta" style="margin-top:20px;">
+        <button class="btn btn-primary" id="startBtn">Let's plan it 💌</button>
+      </div>
+    </div>
+
+    <div class="slide" data-step="1">
+      <h2>When works for you?</h2>
+      <p class="subtitle">Pick whichever feels right.</p>
+      <div class="options" id="dayOptions">
+        <button class="option-btn" data-value="Friday evening"><span class="emoji">🌆</span>Friday evening</button>
+        <button class="option-btn" data-value="Saturday afternoon"><span class="emoji">☀️</span>Saturday afternoon</button>
+        <button class="option-btn" data-value="Saturday evening"><span class="emoji">🌙</span>Saturday evening</button>
+        <button class="option-btn" data-value="Sunday brunch"><span class="emoji">🥐</span>Sunday brunch</button>
+      </div>
+    </div>
+
+    <div class="slide" data-step="2">
+      <h2>What sounds fun?</h2>
+      <p class="subtitle">Whatever you're in the mood for.</p>
+      <div class="options" id="activityOptions">
+        <button class="option-btn" data-value="A cozy dinner"><span class="emoji">🍝</span>A cozy dinner</button>
+        <button class="option-btn" data-value="Coffee and a walk"><span class="emoji">☕</span>Coffee and a walk</button>
+        <button class="option-btn" data-value="A movie night"><span class="emoji">🎬</span>A movie night</button>
+        <button class="option-btn" data-value="An outdoor adventure"><span class="emoji">🌿</span>An outdoor adventure</button>
+      </div>
+    </div>
+
+    <div class="slide" data-step="3">
+      <h2>What's the vibe?</h2>
+      <p class="subtitle">Set the tone for the night.</p>
+      <div class="options" id="vibeOptions">
+        <button class="option-btn" data-value="Quiet and intimate"><span class="emoji">🕯️</span>Quiet and intimate</button>
+        <button class="option-btn" data-value="Playful and fun"><span class="emoji">🎈</span>Playful and fun</button>
+        <button class="option-btn" data-value="Fancy and dressed up"><span class="emoji">✨</span>Fancy and dressed up</button>
+        <button class="option-btn" data-value="Casual and comfy"><span class="emoji">👟</span>Casual and comfy</button>
+      </div>
+    </div>
+
+    <div class="slide" data-step="4">
+      <h2>Anything to add?</h2>
+      <p class="subtitle">Optional — a sweet note, a request, anything at all.</p>
+      <div class="note-box"><textarea id="noteInput" placeholder="e.g. surprise me, or let's go somewhere with a view..."></textarea></div>
+      <div class="cta">
+        <button class="btn btn-ghost" id="backTo3">Back</button>
+        <button class="btn btn-primary" id="toReviewBtn">Review my answer</button>
+      </div>
+    </div>
+
+    <div class="slide" data-step="5">
+      <h2>Here's your answer</h2>
+      <p class="subtitle">Tap anything to change it.</p>
+      <div class="review-list">
+        <div class="review-item" data-jump="1"><div><div class="review-label">When</div><div class="review-value" id="reviewDay">—</div></div><div class="edit-hint">edit</div></div>
+        <div class="review-item" data-jump="2"><div><div class="review-label">What</div><div class="review-value" id="reviewActivity">—</div></div><div class="edit-hint">edit</div></div>
+        <div class="review-item" data-jump="3"><div><div class="review-label">Vibe</div><div class="review-value" id="reviewVibe">—</div></div><div class="edit-hint">edit</div></div>
+        <div class="review-item" data-jump="4"><div><div class="review-label">Note</div><div class="review-value" id="reviewNote" style="font-size:1rem;">—</div></div><div class="edit-hint">edit</div></div>
+      </div>
+      <div class="cta" style="flex-direction:column; align-items:center;">
+        <button class="seal-btn" id="sealBtn">Send my<br/>answer</button>
+      </div>
+    </div>
+
+    <div class="slide" data-step="6">
+      <div class="big-heart">💌</div>
+      <h1>Sealed with a kiss</h1>
+      <p class="subtitle">Copy this link and send it back to him (text, email, whatever you use) — opening it shows him your answer.</p>
+      <div class="link-box">
+        <input type="text" id="shareLink" readonly />
+        <button class="copy-btn" id="copyLinkBtn">Copy</button>
+      </div>
+      <p class="share-note" id="copyFeedback">&nbsp;</p>
+    </div>
+
+    <div class="dash-card" id="dashCard">
+      <div class="big-heart">💌</div>
+      <h2>Her Answer</h2>
+      <p class="subtitle">Here's what she picked.</p>
+      <div class="dash-status" id="dashStatus"><p class="dash-empty">Checking the link...</p></div>
+      <div class="paste-box" id="pasteBox" style="display:none;">
+        <p class="subtitle" style="margin-bottom:8px;">Paste the link she sent you:</p>
+        <input type="text" id="pasteInput" placeholder="Paste her link here..." />
+        <button class="btn btn-primary" id="showPastedBtn" style="width:100%;">Show her answer</button>
+      </div>
+      <div class="cta">
+        <button class="btn btn-ghost" id="backToInviteBtn">Back to invite</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="mode-toggle"><button id="modeToggleBtn">I have her reply link</button></div>
+
+<script>
+(function(){
+  const state = { day:null, activity:null, vibe:null, note:'' };
+  let currentStep = 0;
+  let returnToReview = false;
+  const totalProgressSteps = 4;
+
+  const card = document.getElementById('mainCard');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const progressRow = document.getElementById('progressRow');
+  const dashCard = document.getElementById('dashCard');
+  const modeToggleBtn = document.getElementById('modeToggleBtn');
+
+  function heartSVG(filled){
+    return `<svg viewBox="0 0 32 29" class="${filled ? 'filled':'empty'}"><path d="M16 27S2 18 2 9.5C2 4.9 5.6 2 9.6 2c2.6 0 4.9 1.4 6.4 3.6C17.5 3.4 19.8 2 22.4 2 26.4 2 30 4.9 30 9.5 30 18 16 27 16 27Z"/></svg>`;
+  }
+  function renderProgress(){
+    progressRow.innerHTML = '';
+    for(let i=1;i<=totalProgressSteps;i++){
+      const wrap = document.createElement('span');
+      wrap.innerHTML = heartSVG(i <= currentStep);
+      if(i === currentStep) wrap.classList.add('current');
+      progressRow.appendChild(wrap);
+    }
+  }
+  function showStep(step){
+    currentStep = step;
+    slides.forEach(s => s.classList.toggle('active', Number(s.dataset.step) === step));
+    progressRow.style.display = (step >= 1 && step <= 4) ? 'flex' : 'none';
+    if(step >= 1 && step <= 4) renderProgress();
+  }
+
+  document.getElementById('startBtn').addEventListener('click', () => showStep(1));
+
+  function wireOptions(containerId, key, nextStep){
+    const container = document.getElementById(containerId);
+    container.querySelectorAll('.option-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        container.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state[key] = btn.dataset.value;
+        setTimeout(() => {
+          if(returnToReview){ returnToReview = false; fillReview(); showStep(5); }
+          else { showStep(nextStep); }
+        }, 260);
+      });
+    });
+  }
+  wireOptions('dayOptions', 'day', 2);
+  wireOptions('activityOptions', 'activity', 3);
+  wireOptions('vibeOptions', 'vibe', 4);
+
+  document.getElementById('backTo3').addEventListener('click', () => showStep(3));
+  document.getElementById('toReviewBtn').addEventListener('click', () => {
+    state.note = document.getElementById('noteInput').value.trim();
+    fillReview();
+    showStep(5);
+  });
+
+  function fillReview(){
+    document.getElementById('reviewDay').textContent = state.day || '—';
+    document.getElementById('reviewActivity').textContent = state.activity || '—';
+    document.getElementById('reviewVibe').textContent = state.vibe || '—';
+    document.getElementById('noteInput').value = state.note || '';
+    document.getElementById('reviewNote').textContent = state.note ? state.note : 'No note added';
+  }
+
+  document.querySelectorAll('.review-item').forEach(item => {
+    item.addEventListener('click', () => { returnToReview = true; showStep(Number(item.dataset.jump)); });
+  });
+
+  function spawnConfetti(){
+    const hearts = ['💗','💕','💖','💓'];
+    for(let i=0;i<24;i++){
+      const el = document.createElement('div');
+      el.className = 'confetti-heart';
+      el.textContent = hearts[Math.floor(Math.random()*hearts.length)];
+      el.style.left = (Math.random()*100) + '%';
+      el.style.top = '-10px';
+      el.style.animationDelay = (Math.random()*0.6) + 's';
+      card.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+  }
+
+  // ---- Encode / decode her answer into a shareable link (no server needed) ----
+  function encodeData(obj){
+    return btoa(encodeURIComponent(JSON.stringify(obj))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  function decodeData(str){
+    let s = str.replace(/-/g,'+').replace(/_/g,'/');
+    while(s.length % 4) s += '=';
+    return JSON.parse(decodeURIComponent(atob(s)));
+  }
+  function baseUrl(){
+    return location.origin + location.pathname;
+  }
+
+  document.getElementById('sealBtn').addEventListener('click', (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    const payload = {
+      day: state.day, activity: state.activity, vibe: state.vibe, note: state.note,
+      respondedAt: new Date().toISOString()
+    };
+    const link = baseUrl() + '#r=' + encodeData(payload);
+    document.getElementById('shareLink').value = link;
+    spawnConfetti();
+    setTimeout(() => showStep(6), 300);
+    btn.disabled = false;
+  });
+
+  document.getElementById('copyLinkBtn').addEventListener('click', async () => {
+    const input = document.getElementById('shareLink');
+    const feedback = document.getElementById('copyFeedback');
+    try{
+      await navigator.clipboard.writeText(input.value);
+      feedback.textContent = 'Copied! Now send it to him.';
+    }catch(err){
+      input.select();
+      document.execCommand('copy');
+      feedback.textContent = 'Copied! Now send it to him.';
+    }
+  });
+
+  // ---- Floating background hearts ----
+  const heartsBg = document.getElementById('heartsBg');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduceMotion){
+    const glyphs = ['💗','💕','💖'];
+    for(let i=0;i<16;i++){
+      const el = document.createElement('div');
+      el.className = 'heart-particle';
+      el.textContent = glyphs[Math.floor(Math.random()*glyphs.length)];
+      el.style.left = (Math.random()*100) + '%';
+      el.style.fontSize = (12 + Math.random()*22) + 'px';
+      const duration = 9 + Math.random()*10;
+      el.style.animationDuration = duration + 's';
+      el.style.animationDelay = (Math.random()*duration) + 's';
+      heartsBg.appendChild(el);
+    }
+  }
+
+  // ---- Planner dashboard (reads the link she sent back) ----
+  const dashStatus = document.getElementById('dashStatus');
+  const pasteBox = document.getElementById('pasteBox');
+
+  function formatLine(label, value){
+    return `<div><div class="review-label">${label}</div><div class="review-value">${value}</div></div>`;
+  }
+  function renderAnswer(data){
+    const when = data.respondedAt ? new Date(data.respondedAt).toLocaleString() : '';
+    dashStatus.innerHTML = `
+      <div class="dash-answer">
+        ${formatLine('When', data.day || '—')}
+        ${formatLine('What', data.activity || '—')}
+        ${formatLine('Vibe', data.vibe || '—')}
+        ${formatLine('Note', data.note ? data.note : 'No note added')}
+      </div>
+      <p class="share-note">Answered ${when}</p>`;
+    pasteBox.style.display = 'none';
+  }
+  function tryShowFromString(raw){
+    try{
+      const idx = raw.indexOf('#r=');
+      const code = idx >= 0 ? raw.slice(idx + 3) : raw.replace(/^r=/, '').trim();
+      const data = decodeData(code);
+      renderAnswer(data);
+      return true;
+    }catch(err){ return false; }
+  }
+
+  function openDashboard(){
+    slides.forEach(s => s.classList.remove('active'));
+    progressRow.style.display = 'none';
+    dashCard.classList.add('active');
+    modeToggleBtn.style.display = 'none';
+  }
+
+  modeToggleBtn.addEventListener('click', () => {
+    openDashboard();
+    dashStatus.innerHTML = '<p class="dash-empty">Paste the link she sent you below.</p>';
+    pasteBox.style.display = 'block';
+  });
+
+  document.getElementById('showPastedBtn').addEventListener('click', () => {
+    const raw = document.getElementById('pasteInput').value.trim();
+    if(!raw || !tryShowFromString(raw)){
+      dashStatus.innerHTML = '<p class="dash-empty">That link doesn\'t look right — check it and try again.</p>';
+      pasteBox.style.display = 'block';
+    }
+  });
+
+  document.getElementById('backToInviteBtn').addEventListener('click', () => {
+    dashCard.classList.remove('active');
+    modeToggleBtn.style.display = 'block';
+    showStep(0);
+    history.replaceState(null, '', baseUrl());
+  });
+
+  // On load: if this URL itself contains her answer (#r=...), show it right away.
+  if(location.hash && location.hash.indexOf('r=') >= 0){
+    openDashboard();
+    if(!tryShowFromString(location.hash)){
+      dashStatus.innerHTML = '<p class="dash-empty">This link looks incomplete.</p>';
+      pasteBox.style.display = 'block';
+    }
+  } else {
+    showStep(0);
+  }
+})();
+</script>
+
+</body>
+</html>
